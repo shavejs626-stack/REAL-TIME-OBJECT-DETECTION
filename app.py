@@ -19,15 +19,29 @@ def detect(frame, conf):
              "Box": [int(v) for v in b.xyxy[0]]} for b in r.boxes]
     return r.plot(), rows
 
-def show_table(rows):
+
+def show_table(rows, table_id):
+
     st.metric("Total detected objects", len(rows))
+
     if rows:
         df = pd.DataFrame(rows)
+
         st.dataframe(df, hide_index=True)
+
         st.bar_chart(df["Object"].value_counts())
-        st.download_button("Download results (CSV)", df.to_csv(index=False), "results.csv")
+
+        st.download_button(
+            label="Download results (CSV)",
+            data=df.to_csv(index=False),
+            file_name=f"{table_id}_results.csv",
+            mime="text/csv",
+            key=f"download_results_{table_id}"
+        )
+
     else:
         st.info("Koi object nahi mila. Confidence kam karke dekho.")
+
 
 def process_video(data, conf, limit):
     tmp = Path(tempfile.mkdtemp())
@@ -90,7 +104,7 @@ with t_img:
         data, rows = st.session_state[f"r{k}"]
         st.image(data)
         st.download_button("Download image", data, "detected.jpg", "image/jpeg")
-        show_table(rows)
+        show_table(rows, "image")
 
 with t_vid:
     v = st.file_uploader("Video (50 MB tak)", type=["mp4", "mov", "avi"], key=f"vid{k}")
@@ -115,7 +129,7 @@ with t_cam:
         rgb = np.array(Image.open(shot).convert("RGB"))
         img, rows = detect(cv2.cvtColor(rgb, cv2.COLOR_RGB2BGR), conf)
         st.image(img, channels="BGR")
-        show_table(rows)
+        show_table(rows, "camera")
 
 with t_res:
     for name in ["metrics.csv", "class_counts.csv"]:
