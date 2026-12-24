@@ -1,0 +1,7 @@
+{
+  "imgsz": 640,
+  "conf": 0.25,
+  "iou": 0.7,
+  "source": "pretrained",
+  "ultralytics": "8.4.233"
+}
